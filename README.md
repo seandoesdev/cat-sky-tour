@@ -1,26 +1,14 @@
-# 구름냥 월드투어 (Cloud Cat World Tour)
+# 구름냥 리얼 시티 (Real City 3D Cat Explorer)
 
-5마리 고양이 캐릭터 중 하나를 골라 5개의 3D 섬을 날아다니며 일주하는 웹 게임입니다.
-별도 설치나 외부 CDN 없이 단일 HTML 파일(`index.html`)로 바로 실행됩니다.
+실제 도시 3D 지도(OpenFreeMap 3D 건물 · Esri 위성 실사) 위에서 리얼 3D 리깅 고양이(`animal_cat.glb`, CC0)가 걷고, 뛰고, 점프하고, 앉고, 낮잠 자는 브라우저 웹앱입니다.
 
-## 플레이 방법
+## 주요 기능
 
-- **고양이 선택**: 치즈(균형형), 크림(활공형), 까망(스피드형), 삼색(수집형), 실버(기동형)
-- **일주 코스**: 초원 마을(풍차) → 모래 사막(피라미드) → 벚꽃 언덕(도리이) → 얼음 빙하(등대) → 하늘 도시(무지개 아치)
-- **조작**
-  - 모바일: 화면 드래그(가상 조이스틱) + 부스트 / 상승 / 하강 버튼
-  - PC: `WASD` 또는 방향키(선회·상승/하강), `Space`/`Shift`(부스트)
-- **하늘 시간대**: 상단 `☀️ / 🌇 / 🌙` 버튼으로 낮·노을·밤 전환
+- **실제 도시 3D 지도**: OpenStreetMap 기반 3D 건물(`OpenFreeMap Liberty`) + `위성 실사(Esri World Imagery)` 전환
+- **리얼 3D 고양이 모델**: 스켈레탈 리깅·12개 애니메이션(`idle`, `walk`, `run`, `jump`, `sit`, `call`, `sleep` 등)이 포함된 `animal_cat.glb` (CC0 1.0, Vuena)
+- **도시 이동**: 수원 천천동, 서울 서교동, 광화문, 강남역, 부산 해운대, 도쿄 시부야 빠른 이동 + 장소 검색(Nominatim) + 내 위치 GPS
+- **조작**: PC `WASD`/방향키 이동·`Shift` 달리기·`Space` 점프 / 모바일 하단 드래그 조이스틱·달리기 버튼
 
-## 로컬에서 열기
+## 라이선스
 
-`index.html` 파일을 브라우저로 열거나, 아래처럼 간단히 로컬 서버를 띄워 열 수 있습니다.
-
-```bash
-python3 -m http.server 8000
-# 브라우저에서 http://localhost:8000 접속
-```
-
-## GitHub Pages로 띄우기
-
-저장소 설정(`Settings → Pages`)에서 Branch를 `main` / `/ (root)`로 지정하면 브라우저 URL로 바로 접속할 수 있습니다.
+- `models/animal_cat.glb`: [Vuena/free-low-poly-animals-cc0](https://github.com/Vuena/free-low-poly-animals-cc0) (CC0 1.0 Universal)
