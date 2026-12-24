@@ -202,8 +202,8 @@ html, body {
 
       <div class="top-right">
         <div class="btn-strip">
-          <button id="style-map-btn" class="pill-btn active" type="button">🏢 3D 지도</button>
-          <button id="style-sat-btn" class="pill-btn" type="button">🛰️ 위성 실사</button>
+          <button id="style-map-btn" class="pill-btn" type="button">🏢 3D 지도</button>
+          <button id="style-sat-btn" class="pill-btn active" type="button">🛰️ 위성 실사</button>
           <button id="cam-btn" class="pill-btn" type="button">🎥 3인칭</button>
           <button id="size-btn" class="pill-btn" type="button">📏 크기: 보통</button>
           <button id="gps-btn" class="pill-btn" type="button">📍 내 위치</button>
@@ -259,12 +259,13 @@ const catState = {
   bearing: 0,       // radians, 0 = north (-Z in world), clockwise
   speed: 0,
   running: false,
-  scaleModeIdx: 1,  // 0: actual(2.5x visible), 1: normal(10m), 2: giant(24m)
+  scaleModeIdx: 1,  // 0: small(14x), 1: normal(38x), 2: giant(70x)
   scales: [
-    { label: '실제', mult: 3.5 },
-    { label: '보통', mult: 14 },
-    { label: '거대냥', mult: 30 }
+    { label: '소형', mult: 14 },
+    { label: '보통', mult: 38 },
+    { label: '거대냥', mult: 72 }
   ],
+  satMode: true,
   camMode: 'chase', // 'chase' | 'overview'
   overrideAnim: null,
   currentClip: 'idle'
@@ -284,9 +285,9 @@ const map = new maplibregl.Map({
   container: 'map',
   style: 'https://tiles.openfreemap.org/styles/liberty',
   center: [catState.lng, catState.lat],
-  zoom: 17.8,
-  pitch: 70,
-  bearing: 20,
+  zoom: 17.5,
+  pitch: 64,
+  bearing: 18,
   antialias: true,
   maxPitch: 85,
   minZoom: 12,
@@ -294,7 +295,7 @@ const map = new maplibregl.Map({
   attributionControl: true
 });
 
-map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'bottom-left');
+map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'right');
 
 function addSatelliteLayer() {
   if (!map.getSource('esri-satellite')) {
@@ -335,10 +336,11 @@ function setMapStyleMode(sat) {
   for (const l of layers) {
     if (l.type === 'fill-extrusion') {
       try {
-        map.setPaintProperty(l.id, 'fill-extrusion-opacity', sat ? 0.42 : 0.88);
+        map.setPaintProperty(l.id, 'fill-extrusion-opacity', sat ? 0.24 : 0.85);
       } catch {}
     }
   }
+  catState.satMode = sat;
   document.getElementById('style-map-btn').classList.toggle('active', !sat);
   document.getElementById('style-sat-btn').classList.toggle('active', sat);
   showToast(sat ? '🛰️ 위성 실사 + 3D 건물 모드' : '🏢 OpenStreetMap 3D 입체 지도');
@@ -419,8 +421,10 @@ const catLayer = {
           }
           if (obj.isMesh && obj.material) {
             obj.frustumCulled = false;
-            obj.material.roughness = 0.72;
-            obj.material.metalness = 0.04;
+            obj.material.roughness = 0.65;
+            obj.material.metalness = 0.05;
+            obj.material.depthTest = false;
+            obj.renderOrder = 999;
           }
         });
         // Rotate so cat's forward direction aligns cleanly with local -Z / movement
@@ -634,6 +638,7 @@ map.on('style.load', () => {
   if (!map.getLayer('real-3d-cat-layer')) {
     map.addLayer(catLayer);
   }
+  setMapStyleMode(true);
 });
 
 function teleport(lng, lat, name) {
