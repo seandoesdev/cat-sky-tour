@@ -175,6 +175,7 @@ html, body {
 #loading.hidden { display: none; }
 
 .maplibregl-ctrl-attrib { font-size: 9px !important; opacity: 0.75; }
+.maplibregl-ctrl-bottom-right .maplibregl-ctrl-group { margin-bottom: 110px !important; margin-right: 12px !important; }
 @media (max-width: 560px) {
   .brand-title { font-size: 17px; }
   .search-row { max-width: 240px; }
@@ -295,7 +296,7 @@ const map = new maplibregl.Map({
   attributionControl: true
 });
 
-map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'right');
+map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'bottom-right');
 
 function addSatelliteLayer() {
   if (!map.getSource('esri-satellite')) {
