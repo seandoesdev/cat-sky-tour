@@ -227,10 +227,9 @@ html, body {
       <div class="info-chip" id="hud-loc">📍 수원 천천동 · <span class="mono" id="hud-speed">0.0 m/s</span></div>
       <div class="action-strip">
         <button class="act-btn active" data-anim="auto" type="button">🐾 이동</button>
-        <button class="act-btn" data-anim="sit" type="button">앉기</button>
-        <button class="act-btn" data-anim="call" type="button">울기</button>
-        <button class="act-btn" data-anim="jump" type="button">점프</button>
+        <button class="act-btn" data-anim="act-cute" type="button">애교</button>
         <button class="act-btn" data-anim="sleep" type="button">낮잠</button>
+        <button class="act-btn" data-anim="idle" type="button">대기</button>
       </div>
     </div>
 
@@ -244,7 +243,7 @@ html, body {
 </div>
 
 <div id="toast">수원 천천동에 도착했어요!</div>
-<div id="loading">🐈 리얼 3D 고양이 모델 불러오는 중...</div>
+<div id="loading">🐈 리얼 메인쿤 고양이 불러오는 중... 0%</div>
 
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <script type="module">
@@ -260,11 +259,11 @@ const catState = {
   bearing: 0,       // radians, 0 = north (-Z in world), clockwise
   speed: 0,
   running: false,
-  scaleModeIdx: 1,  // 0: small(14x), 1: normal(38x), 2: giant(70x)
+  scaleModeIdx: 1,  // 0: small(14x), 1: normal(32x), 2: giant(58x)
   scales: [
     { label: '소형', mult: 14 },
-    { label: '보통', mult: 38 },
-    { label: '거대냥', mult: 72 }
+    { label: '보통', mult: 32 },
+    { label: '거대냥', mult: 58 }
   ],
   satMode: true,
   camMode: 'chase', // 'chase' | 'overview'
@@ -332,12 +331,12 @@ function setMapStyleMode(sat) {
   if (map.getLayer('esri-satellite-layer')) {
     map.setLayoutProperty('esri-satellite-layer', 'visibility', sat ? 'visible' : 'none');
   }
-  // Slightly translucent 3D buildings in satellite mode so rooftops & aerial textures show nicely
+    // Slightly translucent 3D buildings in satellite mode so rooftops & aerial textures show nicely
   const layers = map.getStyle().layers;
   for (const l of layers) {
     if (l.type === 'fill-extrusion') {
       try {
-        map.setPaintProperty(l.id, 'fill-extrusion-opacity', sat ? 0.24 : 0.85);
+        map.setPaintProperty(l.id, 'fill-extrusion-opacity', sat ? 0.18 : 0.85);
       } catch {}
     }
   }
@@ -409,27 +408,20 @@ const catLayer = {
 
     threeScene.add(catWrapper);
 
-    // Load real rigged & animated GLB cat (CC0 Vuena)
+    // Load realistic rigged Maine Coon GLB (CC0, 55 bones, sculpted fur clumps + PBR normal/roughness)
     const loader = new GLTFLoader();
     loader.load(
-      './models/animal_cat.glb',
+      './models/maine-coon-cat-rigged.glb',
       (gltf) => {
         const model = gltf.scene;
-        // Hide mobile LOD1 to prevent double rendering
         model.traverse((obj) => {
-          if (obj.isMesh && obj.name && obj.name.includes('LOD1')) {
-            obj.visible = false;
-          }
           if (obj.isMesh && obj.material) {
             obj.frustumCulled = false;
-            obj.material.roughness = 0.65;
-            obj.material.metalness = 0.05;
-            obj.material.depthTest = false;
-            obj.renderOrder = 999;
+            obj.material.depthTest = true;
+            obj.material.depthWrite = true;
+            if (obj.material.normalScale) obj.material.normalScale.set(1.2, 1.2);
           }
         });
-        // Rotate so cat's forward direction aligns cleanly with local -Z / movement
-        // Inspect showed bounding box slightly offset; center & face forward
         model.rotation.y = Math.PI;
         catWrapper.add(model);
 
@@ -445,7 +437,12 @@ const catLayer = {
         document.getElementById('loading').classList.add('hidden');
         showToast(`🐈 ${catState.placeName}에 도착! WASD/드래그로 걸어 보세요`);
       },
-      undefined,
+      (xhr) => {
+        if (xhr && xhr.total) {
+          const pct = Math.min(100, Math.round((xhr.loaded / xhr.total) * 100));
+          document.getElementById('loading').textContent = `🐈 리얼 메인쿤 고양이 불러오는 중... ${pct}%`;
+        }
+      },
       (err) => {
         console.error('GLB load failed', err);
         document.getElementById('loading').textContent = '모델 로드 실패 — 새로고침 해 주세요';
@@ -489,6 +486,7 @@ const catLayer = {
 
     threeCamera.projectionMatrix = m.multiply(l);
     threeRenderer.resetState();
+    threeRenderer.clearDepth();
     threeRenderer.render(threeScene, threeCamera);
     map.triggerRepaint();
   }
@@ -517,7 +515,7 @@ window.addEventListener('keydown', (e) => {
   if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' '].includes(k)) e.preventDefault();
   keys.add(k);
   if (k === ' ') {
-    triggerOneShot('jump');
+    triggerOneShot('act-cute');
   }
 });
 window.addEventListener('keyup', (e) => keys.delete(e.key.toLowerCase()));
@@ -563,7 +561,7 @@ function triggerOneShot(animName) {
   playClip(animName, 0.14);
   const clip = catActions[animName].getClip();
   const durMs = Math.max(800, (clip ? clip.duration : 1.0) * 1000);
-  if (animName === 'jump' || animName === 'call') {
+  if (animName === 'act-cute') {
     oneShotTimer = setTimeout(() => { catState.overrideAnim = null; }, durMs);
   }
 }
